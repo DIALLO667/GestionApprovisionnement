@@ -1,0 +1,88 @@
+@startuml Diagramme de Classes - Gestion des Approvisionnements
+
+' Classes Entity
+class Approvisionnement {
+  - count : int {static}
+  + Reference : string
+  + DateApprovisionnement : DateTime
+  + Fournisseur : Fournisseur
+  + Article : string
+  + Quantite : int
+  + PrixUnitaire : double
+  + MontantTotal : double
+  --
+  + Approvisionnement()
+  + Approvisionnement(date, fournisseur, article, quantite, prixUnitaire)
+  + CalculerMontantTotal() : void
+  + ToString() : string
+}
+
+class Fournisseur {
+  - count : int {static}
+  + Id : int
+  + Nom : string
+  --
+  + Fournisseur()
+  + Fournisseur(nom)
+  + ToString() : string
+}
+
+' Interfaces Repository
+interface IApprovisionnementRepository {
+  + AddApprovisionnement(approvisionnement : Approvisionnement) : void
+  + GetApprovisionnementByReference(reference : string) : Approvisionnement
+  + GetAllApprovisionnements() : List<Approvisionnement>
+}
+
+' Classes Repository
+class ApprovisionnementRepository {
+  - approvisionnements : List<Approvisionnement>
+  --
+  + AddApprovisionnement(approvisionnement : Approvisionnement) : void
+  + GetApprovisionnementByReference(reference : string) : Approvisionnement
+  + GetAllApprovisionnements() : List<Approvisionnement>
+}
+
+' Interfaces Service
+interface IApprovisionnementService {
+  + CreateApprovisionnement(approvisionnement : Approvisionnement) : void
+  + FindApprovisionnementByReference(reference : string) : Approvisionnement
+  + ListAllApprovisionnements() : List<Approvisionnement>
+}
+
+' Classes Service
+class ApprovisionnementService {
+  - approRepository : IApprovisionnementRepository
+  --
+  + ApprovisionnementService(repository : IApprovisionnementRepository)
+  + CreateApprovisionnement(approvisionnement : Approvisionnement) : void
+  + FindApprovisionnementByReference(reference : string) : Approvisionnement
+  + ListAllApprovisionnements() : List<Approvisionnement>
+}
+
+' Classes Views
+class ConsoleViews {
+  - approService : IApprovisionnementService
+  - fournisseurs : List<Fournisseur>
+  --
+  + ConsoleViews(service : IApprovisionnementService)
+  - InitialiserFournisseurs() : void
+  + Run() : void
+  - AfficherMenu() : void
+  - CreerApprovisionnement() : void
+  - ListerApprovisionnements() : void
+}
+
+' Relations
+Approvisionnement "1" --> "1" Fournisseur : possède
+
+ApprovisionnementRepository ..|> IApprovisionnementRepository : implémente
+ApprovisionnementRepository "1" --> "*" Approvisionnement : gère
+
+ApprovisionnementService ..|> IApprovisionnementService : implémente
+ApprovisionnementService "1" --> "1" IApprovisionnementRepository : utilise
+
+ConsoleViews "1" --> "1" IApprovisionnementService : utilise
+ConsoleViews "1" --> "*" Fournisseur : utilise
+
+@enduml

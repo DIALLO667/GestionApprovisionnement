@@ -1,0 +1,18 @@
+# Build results
+bin/
+obj/
+*.dll
+*.exe
+*.pdb
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.csproj.user
+
+# Rider
+.idea/
+
+# macOS
+.DS_Store

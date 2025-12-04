@@ -1,0 +1,161 @@
+==========================================
+DIAGRAMME DE CLASSES
+Gestion des Approvisionnements
+==========================================
+
+┌─────────────────────────────────────┐
+│         Approvisionnement           │
+├─────────────────────────────────────┤
+│ - count : int (static)              │
+│ + Reference : string                │
+│ + DateApprovisionnement : DateTime  │
+│ + Fournisseur : Fournisseur         │
+│ + Article : string                  │
+│ + Quantite : int                    │
+│ + PrixUnitaire : double             │
+│ + MontantTotal : double             │
+├─────────────────────────────────────┤
+│ + Approvisionnement()               │
+│ + Approvisionnement(...)            │
+│ + CalculerMontantTotal() : void     │
+│ + ToString() : string               │
+└─────────────────────────────────────┘
+              │
+              │ possède
+              ▼
+┌─────────────────────────────────────┐
+│           Fournisseur               │
+├─────────────────────────────────────┤
+│ - count : int (static)              │
+│ + Id : int                          │
+│ + Nom : string                      │
+├─────────────────────────────────────┤
+│ + Fournisseur()                     │
+│ + Fournisseur(nom)                  │
+│ + ToString() : string               │
+└─────────────────────────────────────┘
+
+
+==========================================
+COUCHE REPOSITORY
+==========================================
+
+┌─────────────────────────────────────────────┐
+│   «interface»                               │
+│   IApprovisionnementRepository              │
+├─────────────────────────────────────────────┤
+│ + AddApprovisionnement(...)                 │
+│ + GetApprovisionnementByReference(...)      │
+│ + GetAllApprovisionnements()                │
+└─────────────────────────────────────────────┘
+              ▲
+              │ implémente
+              │
+┌─────────────────────────────────────────────┐
+│   ApprovisionnementRepository               │
+├─────────────────────────────────────────────┤
+│ - approvisionnements : List<...>            │
+├─────────────────────────────────────────────┤
+│ + AddApprovisionnement(...)                 │
+│ + GetApprovisionnementByReference(...)      │
+│ + GetAllApprovisionnements()                │
+└─────────────────────────────────────────────┘
+
+
+==========================================
+COUCHE SERVICE
+==========================================
+
+┌─────────────────────────────────────────────┐
+│   «interface»                               │
+│   IApprovisionnementService                 │
+├─────────────────────────────────────────────┤
+│ + CreateApprovisionnement(...)              │
+│ + FindApprovisionnementByReference(...)     │
+│ + ListAllApprovisionnements()               │
+└─────────────────────────────────────────────┘
+              ▲
+              │ implémente
+              │
+┌─────────────────────────────────────────────┐
+│   ApprovisionnementService                  │
+├─────────────────────────────────────────────┤
+│ - approRepository : IApprovi...Repository   │
+├─────────────────────────────────────────────┤
+│ + ApprovisionnementService(repository)      │
+│ + CreateApprovisionnement(...)              │
+│ + FindApprovisionnementByReference(...)     │
+│ + ListAllApprovisionnements()               │
+└─────────────────────────────────────────────┘
+
+
+==========================================
+COUCHE VUE
+==========================================
+
+┌─────────────────────────────────────────────┐
+│   ConsoleViews                              │
+├─────────────────────────────────────────────┤
+│ - approService : IApprovisionnementService  │
+│ - fournisseurs : List<Fournisseur>          │
+├─────────────────────────────────────────────┤
+│ + ConsoleViews(service)                     │
+│ - InitialiserFournisseurs() : void          │
+│ + Run() : void                              │
+│ - AfficherMenu() : void                     │
+│ - CreerApprovisionnement() : void           │
+│ - ListerApprovisionnements() : void         │
+└─────────────────────────────────────────────┘
+
+
+==========================================
+RELATIONS
+==========================================
+
+1. Approvisionnement (1) ──> (1) Fournisseur
+   Relation: Association (possède)
+
+2. ApprovisionnementRepository --|> IApprovisionnementRepository
+   Relation: Implémentation
+
+3. ApprovisionnementService --|> IApprovisionnementService
+   Relation: Implémentation
+
+4. ApprovisionnementService (1) ──> (1) IApprovisionnementRepository
+   Relation: Dépendance (utilise)
+
+5. ConsoleViews (1) ──> (1) IApprovisionnementService
+   Relation: Dépendance (utilise)
+
+6. ConsoleViews (1) ──> (*) Fournisseur
+   Relation: Dépendance (utilise)
+
+
+==========================================
+ARCHITECTURE EN COUCHES
+==========================================
+
+┌───────────────────────────────────────┐
+│          VIEWS (Présentation)         │
+│         ConsoleViews.cs               │
+└───────────────────────────────────────┘
+                 │
+                 ▼
+┌───────────────────────────────────────┐
+│          SERVICE (Logique)            │
+│   IApprovisionnementService           │
+│   ApprovisionnementService            │
+└───────────────────────────────────────┘
+                 │
+                 ▼
+┌───────────────────────────────────────┐
+│       REPOSITORY (Données)            │
+│   IApprovisionnementRepository        │
+│   ApprovisionnementRepository         │
+└───────────────────────────────────────┘
+                 │
+                 ▼
+┌───────────────────────────────────────┐
+│          ENTITY (Modèle)              │
+│   Approvisionnement, Fournisseur      │
+└───────────────────────────────────────┘
